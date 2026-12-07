@@ -1,17 +1,18 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class RideService {
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   CollectionReference<Map<String, dynamic>> get _rides =>
       _firestore.collection('rides');
 
+  // ==========================================
   // MEMBUAT PUBLIKASI PERJALANAN
+  // ==========================================
+
   Future<String> createRide({
     required String origin,
     required String destination,
@@ -27,16 +28,22 @@ class RideService {
       throw Exception('Kamu harus login terlebih dahulu.');
     }
 
-    if (origin.trim().isEmpty ||
-        destination.trim().isEmpty) {
-      throw Exception('Lokasi tidak boleh kosong.');
+    // VALIDASI LOKASI
+    if (origin.trim().isEmpty || destination.trim().isEmpty) {
+      throw Exception('Lokasi asal dan tujuan tidak boleh kosong.');
     }
 
+    // VALIDASI KURSI DAN HARGA
     if (availableSeats < 1 || pricePerSeat < 0) {
       throw Exception('Jumlah kursi atau biaya tidak valid.');
     }
 
-    // CEK APAKAH DRIVER MASIH MEMILIKI PERJALANAN AKTIF
+    // ==========================================
+    // CEK PERJALANAN AKTIF DRIVER
+    // DRIVER HANYA BOLEH MEMILIKI SATU
+    // PERJALANAN AKTIF PADA SATU WAKTU
+    // ==========================================
+
     final activeRides = await _rides
         .where('driverId', isEqualTo: user.uid)
         .get();
@@ -44,28 +51,29 @@ class RideService {
     final hasActiveRide = activeRides.docs.any((doc) {
       final status = doc.data()['status'];
 
-      return status == 'available' ||
-          status == 'in_progress';
+      return status == 'available' || status == 'in_progress';
     });
 
     if (hasActiveRide) {
       throw Exception(
-        'Kamu masih memiliki perjalanan aktif. '
-        'Selesaikan atau batalkan perjalanan sebelumnya '
-        'sebelum membuat publikasi baru.',
+        'Kamu masih memiliki perjalanan yang belum selesai. '
+        'Selesaikan perjalanan dan antar penumpang terlebih dahulu '
+        'sebelum membuat tawaran baru.',
       );
     }
 
-    // AMBIL PROFIL DRIVER
-    final profile = await _firestore
-        .collection('users')
-        .doc(user.uid)
-        .get();
+    // ==========================================
+    // MENGAMBIL PROFIL DRIVER
+    // ==========================================
 
-    final profileName =
-        profile.data()?['name'] as String?;
+    final profile = await _firestore.collection('users').doc(user.uid).get();
 
-    // SIMPAN PUBLIKASI KE FIRESTORE
+    final profileName = profile.data()?['name'] as String?;
+
+    // ==========================================
+    // MENYIMPAN PUBLIKASI KE FIRESTORE
+    // ==========================================
+
     final document = await _rides.add({
       'driverId': user.uid,
       'driverName': profileName ?? 'Pengemudi',
@@ -83,33 +91,42 @@ class RideService {
     return document.id;
   }
 
+  // ==========================================
   // MENAMPILKAN TUMPANGAN TERSEDIA
+  // ==========================================
+
   Stream<List<Map<String, dynamic>>> watchAvailableRides() {
-    return _rides
-        .where('status', isEqualTo: 'available')
-        .snapshots()
-        .map((snapshot) {
+    return _rides.where('status', isEqualTo: 'available').snapshots().map((
+      snapshot,
+    ) {
       final rides = snapshot.docs.map((doc) {
-        return {
-          'id': doc.id,
-          ...doc.data(),
-        };
+        return {'id': doc.id, ...doc.data()};
       }).toList();
 
+      // URUTKAN BERDASARKAN TANGGAL KEBERANGKATAN
       rides.sort((a, b) {
-        final dateA = a['departureDate'] as Timestamp;
-        final dateB = b['departureDate'] as Timestamp;
+        final dateA = a['departureDate'];
+        final dateB = b['departureDate'];
 
-        return dateA.compareTo(dateB);
+        final departureA = dateA is Timestamp
+            ? dateA.toDate()
+            : DateTime.fromMillisecondsSinceEpoch(0);
+
+        final departureB = dateB is Timestamp
+            ? dateB.toDate()
+            : DateTime.fromMillisecondsSinceEpoch(0);
+
+        return departureA.compareTo(departureB);
       });
 
       return rides;
     });
   }
 
+  // ==========================================
+  // MENAMPILKAN PERJALANAN MILIK DRIVER
+  // ==========================================
 
-  // MENAMPILKAN RIWAYAT PUBLIKASI DRIVER
-  // URUTAN TERBARU KE TERLAMA
   Stream<List<Map<String, dynamic>>> watchMyRides() {
     final user = _auth.currentUser;
 
@@ -117,18 +134,14 @@ class RideService {
       return Stream.value([]);
     }
 
-    return _rides
-        .where('driverId', isEqualTo: user.uid)
-        .snapshots()
-        .map((snapshot) {
+    return _rides.where('driverId', isEqualTo: user.uid).snapshots().map((
+      snapshot,
+    ) {
       final rides = snapshot.docs.map((doc) {
-        return {
-          'id': doc.id,
-          ...doc.data(),
-        };
+        return {'id': doc.id, ...doc.data()};
       }).toList();
 
-      // URUTKAN BERDASARKAN WAKTU PUBLIKASI
+      // URUTKAN PUBLIKASI TERBARU KE TERLAMA
       rides.sort((a, b) {
         final createdAtA = a['createdAt'];
         final createdAtB = b['createdAt'];
@@ -141,7 +154,6 @@ class RideService {
             ? createdAtB.toDate()
             : DateTime.fromMillisecondsSinceEpoch(0);
 
-        // Terbaru ditampilkan paling atas
         return dateB.compareTo(dateA);
       });
 
@@ -149,7 +161,10 @@ class RideService {
     });
   }
 
-  // MEMBATALKAN PUBLIKASI
+  // ==========================================
+  // MEMBATALKAN PUBLIKASI PERJALANAN
+  // ==========================================
+
   Future<void> cancelRide(String rideId) async {
     final user = _auth.currentUser;
 
@@ -163,8 +178,17 @@ class RideService {
       throw Exception('Perjalanan tidak ditemukan.');
     }
 
-    if (document.data()?['driverId'] != user.uid) {
+    final data = document.data()!;
+
+    // MEMASTIKAN PEMILIK PERJALANAN
+    if (data['driverId'] != user.uid) {
       throw Exception('Kamu tidak memiliki izin.');
+    }
+
+    final status = data['status'];
+
+    if (status != 'available' && status != 'in_progress') {
+      throw Exception('Perjalanan tidak dapat dibatalkan.');
     }
 
     await _rides.doc(rideId).update({
@@ -173,7 +197,10 @@ class RideService {
     });
   }
 
+  // ==========================================
   // MENYELESAIKAN PERJALANAN
+  // ==========================================
+
   Future<void> completeRide(String rideId) async {
     final user = _auth.currentUser;
 
@@ -189,17 +216,15 @@ class RideService {
 
     final data = document.data()!;
 
+    // MEMASTIKAN PEMILIK PERJALANAN
     if (data['driverId'] != user.uid) {
       throw Exception('Kamu tidak memiliki izin.');
     }
 
     final status = data['status'];
 
-    if (status != 'available' &&
-        status != 'in_progress') {
-      throw Exception(
-        'Perjalanan tidak dapat diselesaikan.',
-      );
+    if (status != 'available' && status != 'in_progress') {
+      throw Exception('Perjalanan tidak dapat diselesaikan.');
     }
 
     await _rides.doc(rideId).update({
