@@ -17,11 +17,9 @@ class _SearchRidePageState extends State<SearchRidePage> {
 
   final RideService _rideService = RideService();
 
-  final TextEditingController _originController =
-      TextEditingController();
+  final TextEditingController _originController = TextEditingController();
 
-  final TextEditingController _destinationController =
-      TextEditingController();
+  final TextEditingController _destinationController = TextEditingController();
 
   DateTime? _selectedDate;
 
@@ -60,11 +58,9 @@ class _SearchRidePageState extends State<SearchRidePage> {
   // MENJALANKAN PENCARIAN
   void _searchRides() {
     setState(() {
-      _appliedOrigin =
-          _originController.text.trim().toLowerCase();
+      _appliedOrigin = _originController.text.trim().toLowerCase();
 
-      _appliedDestination =
-          _destinationController.text.trim().toLowerCase();
+      _appliedDestination = _destinationController.text.trim().toLowerCase();
 
       _appliedDate = _selectedDate;
     });
@@ -142,29 +138,19 @@ class _SearchRidePageState extends State<SearchRidePage> {
   }
 
   // FILTER DATA TUMPANGAN
-  List<Map<String, dynamic>> _filterRides(
-    List<Map<String, dynamic>> rides,
-  ) {
-    final currentUserId =
-        FirebaseAuth.instance.currentUser?.uid;
+  List<Map<String, dynamic>> _filterRides(List<Map<String, dynamic>> rides) {
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid;
 
     final today = DateTime.now();
 
-    final todayOnly = DateTime(
-      today.year,
-      today.month,
-      today.day,
-    );
+    final todayOnly = DateTime(today.year, today.month, today.day);
 
     final filtered = rides.where((ride) {
-      final origin =
-          (ride['origin'] ?? '').toString().toLowerCase();
+      final origin = (ride['origin'] ?? '').toString().toLowerCase();
 
-      final destination =
-          (ride['destination'] ?? '').toString().toLowerCase();
+      final destination = (ride['destination'] ?? '').toString().toLowerCase();
 
-      final departureDate =
-          _getDate(ride['departureDate']);
+      final departureDate = _getDate(ride['departureDate']);
 
       if (departureDate == null) {
         return false;
@@ -182,14 +168,12 @@ class _SearchRidePageState extends State<SearchRidePage> {
       }
 
       // DRIVER TIDAK BISA MEMESAN PERJALANANNYA SENDIRI
-      if (currentUserId != null &&
-          ride['driverId'] == currentUserId) {
+      if (currentUserId != null && ride['driverId'] == currentUserId) {
         return false;
       }
 
       // FILTER LOKASI ASAL
-      if (_appliedOrigin.isNotEmpty &&
-          !origin.contains(_appliedOrigin)) {
+      if (_appliedOrigin.isNotEmpty && !origin.contains(_appliedOrigin)) {
         return false;
       }
 
@@ -200,8 +184,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
       }
 
       // FILTER TANGGAL
-      if (_appliedDate != null &&
-          !_sameDate(departureDate, _appliedDate!)) {
+      if (_appliedDate != null && !_sameDate(departureDate, _appliedDate!)) {
         return false;
       }
 
@@ -219,11 +202,9 @@ class _SearchRidePageState extends State<SearchRidePage> {
         return comparison;
       }
 
-      return (a['departureTime'] ?? '')
-          .toString()
-          .compareTo(
-            (b['departureTime'] ?? '').toString(),
-          );
+      return (a['departureTime'] ?? '').toString().compareTo(
+        (b['departureTime'] ?? '').toString(),
+      );
     });
 
     return filtered;
@@ -236,9 +217,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Colors.grey.shade200,
-        ),
+        border: Border.all(color: Colors.grey.shade200),
       ),
       child: Column(
         children: [
@@ -248,10 +227,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
             decoration: const InputDecoration(
               labelText: 'Lokasi Asal',
               hintText: 'Contoh: Solo',
-              prefixIcon: Icon(
-                Icons.my_location,
-                color: primaryBlue,
-              ),
+              prefixIcon: Icon(Icons.my_location, color: primaryBlue),
             ),
           ),
 
@@ -263,10 +239,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
             decoration: const InputDecoration(
               labelText: 'Lokasi Tujuan',
               hintText: 'Contoh: Kampus',
-              prefixIcon: Icon(
-                Icons.location_on_outlined,
-                color: primaryBlue,
-              ),
+              prefixIcon: Icon(Icons.location_on_outlined, color: primaryBlue),
             ),
           ),
 
@@ -278,10 +251,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
             child: InputDecorator(
               decoration: const InputDecoration(
                 labelText: 'Tanggal Keberangkatan',
-                prefixIcon: Icon(
-                  Icons.calendar_month,
-                  color: primaryBlue,
-                ),
+                prefixIcon: Icon(Icons.calendar_month, color: primaryBlue),
               ),
               child: Text(
                 _selectedDate == null
@@ -307,9 +277,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
                     onPressed: _searchRides,
                     icon: const Icon(Icons.search),
                     label: const Text('Cari'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: primaryBlue,
-                    ),
+                    style: FilledButton.styleFrom(backgroundColor: primaryBlue),
                   ),
                 ),
               ),
@@ -332,26 +300,19 @@ class _SearchRidePageState extends State<SearchRidePage> {
 
   // KARTU TUMPANGAN YANG BISA DITEKAN
   Widget _buildRideCard(Map<String, dynamic> ride) {
-    final departureDate =
-        _getDate(ride['departureDate']);
+    final departureDate = _getDate(ride['departureDate']);
 
-    final driverName =
-        (ride['driverName'] ?? 'Pengemudi').toString();
+    final driverName = (ride['driverName'] ?? 'Pengemudi').toString();
 
-    final origin =
-        (ride['origin'] ?? '-').toString();
+    final origin = (ride['origin'] ?? '-').toString();
 
-    final destination =
-        (ride['destination'] ?? '-').toString();
+    final destination = (ride['destination'] ?? '-').toString();
 
-    final departureTime =
-        (ride['departureTime'] ?? '-').toString();
+    final departureTime = (ride['departureTime'] ?? '-').toString();
 
-    final seats =
-        _getSeats(ride['availableSeats']);
+    final seats = _getSeats(ride['availableSeats']);
 
-    final price =
-        _formatPrice(ride['pricePerSeat']);
+    final price = _formatPrice(ride['pricePerSeat']);
 
     return InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -360,11 +321,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => RideDetailPage(
-              ride: ride,
-            ),
-          ),
+          MaterialPageRoute(builder: (context) => RideDetailPage(ride: ride)),
         );
       },
 
@@ -375,9 +332,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.grey.shade200,
-          ),
+          border: Border.all(color: Colors.grey.shade200),
         ),
 
         child: Column(
@@ -387,10 +342,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
               children: [
                 const CircleAvatar(
                   backgroundColor: Color(0xFFEAF3FF),
-                  child: Icon(
-                    Icons.person,
-                    color: primaryBlue,
-                  ),
+                  child: Icon(Icons.person, color: primaryBlue),
                 ),
 
                 const SizedBox(width: 10),
@@ -417,20 +369,14 @@ class _SearchRidePageState extends State<SearchRidePage> {
 
             Row(
               children: [
-                const Icon(
-                  Icons.circle,
-                  size: 12,
-                  color: Colors.green,
-                ),
+                const Icon(Icons.circle, size: 12, color: Colors.green),
 
                 const SizedBox(width: 10),
 
                 Expanded(
                   child: Text(
                     origin,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -447,20 +393,14 @@ class _SearchRidePageState extends State<SearchRidePage> {
 
             Row(
               children: [
-                const Icon(
-                  Icons.location_on,
-                  size: 17,
-                  color: Colors.red,
-                ),
+                const Icon(Icons.location_on, size: 17, color: Colors.red),
 
                 const SizedBox(width: 9),
 
                 Expanded(
                   child: Text(
                     destination,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -474,35 +414,23 @@ class _SearchRidePageState extends State<SearchRidePage> {
               children: [
                 _infoItem(
                   Icons.calendar_today,
-                  departureDate == null
-                      ? '-'
-                      : _formatDate(departureDate),
+                  departureDate == null ? '-' : _formatDate(departureDate),
                 ),
 
-                _infoItem(
-                  Icons.access_time,
-                  departureTime,
-                ),
+                _infoItem(Icons.access_time, departureTime),
 
-                _infoItem(
-                  Icons.event_seat,
-                  '$seats kursi',
-                ),
+                _infoItem(Icons.event_seat, '$seats kursi'),
               ],
             ),
 
             const Divider(height: 24),
 
             Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
                   'Harga per penumpang',
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
 
                 Text(
@@ -540,20 +468,11 @@ class _SearchRidePageState extends State<SearchRidePage> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: Colors.grey.shade600,
-        ),
+        Icon(icon, size: 16, color: Colors.grey.shade600),
 
         const SizedBox(width: 5),
 
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 12,
-          ),
-        ),
+        Text(text, style: const TextStyle(fontSize: 12)),
       ],
     );
   }
@@ -571,20 +490,13 @@ class _SearchRidePageState extends State<SearchRidePage> {
 
       child: Column(
         children: [
-          Icon(
-            Icons.search_off,
-            size: 52,
-            color: Colors.grey.shade400,
-          ),
+          Icon(Icons.search_off, size: 52, color: Colors.grey.shade400),
 
           const SizedBox(height: 12),
 
           const Text(
             'Tumpangan Tidak Ditemukan',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
 
           const SizedBox(height: 6),
@@ -592,10 +504,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
           const Text(
             'Belum ada perjalanan yang sesuai dengan pencarianmu.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: Colors.grey, fontSize: 13),
           ),
         ],
       ),
@@ -623,31 +532,24 @@ class _SearchRidePageState extends State<SearchRidePage> {
 
           final rides = snapshot.data ?? [];
 
-          final filteredRides =
-              _filterRides(rides);
+          final filteredRides = _filterRides(rides);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(18),
 
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Temukan Tumpangan',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 6),
 
                 const Text(
                   'Cari perjalanan bersama mahasiswa lainnya.',
-                  style: TextStyle(
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(color: Colors.grey),
                 ),
 
                 const SizedBox(height: 20),
@@ -658,16 +560,12 @@ class _SearchRidePageState extends State<SearchRidePage> {
 
                 const Text(
                   'Perjalanan Tersedia',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 6),
 
-                if (snapshot.connectionState ==
-                        ConnectionState.waiting &&
+                if (snapshot.connectionState == ConnectionState.waiting &&
                     !snapshot.hasData)
                   const Center(
                     child: Padding(
@@ -678,10 +576,7 @@ class _SearchRidePageState extends State<SearchRidePage> {
                 else ...[
                   Text(
                     '${filteredRides.length} perjalanan ditemukan',
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
                   ),
 
                   const SizedBox(height: 14),

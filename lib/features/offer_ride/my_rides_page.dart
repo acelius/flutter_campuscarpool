@@ -50,10 +50,7 @@ String formatDate(dynamic value) {
 String formatPrice(dynamic value) {
   final price = value is num ? value.toInt() : 0;
 
-  return 'Rp${price.toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (match) => '.',
-  )}';
+  return 'Rp${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => '.')}';
 }
 
 // ==========================================
@@ -115,20 +112,14 @@ Color statusColor(String status) {
 class StatusBadge extends StatelessWidget {
   final String status;
 
-  const StatusBadge({
-    super.key,
-    required this.status,
-  });
+  const StatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
     final color = statusColor(status);
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -167,29 +158,19 @@ class InfoLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: primaryBlue,
-            size: 18,
-          ),
+          Icon(icon, color: primaryBlue, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
             ),
           ),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
             ),
           ),
         ],
@@ -222,28 +203,18 @@ class EmptyMessage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 75,
-              color: Colors.blueGrey,
-            ),
+            Icon(icon, size: 75, color: Colors.blueGrey),
             const SizedBox(height: 15),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
               description,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
             ),
           ],
         ),
@@ -278,22 +249,13 @@ class MyRidesPage extends StatelessWidget {
                 unselectedLabelColor: Colors.grey,
                 indicatorColor: primaryBlue,
                 tabs: [
-                  Tab(
-                    icon: Icon(Icons.directions_car),
-                    text: 'Tawaran Saya',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.assignment),
-                    text: 'Booking Masuk',
-                  ),
+                  Tab(icon: Icon(Icons.directions_car), text: 'Tawaran Saya'),
+                  Tab(icon: Icon(Icons.assignment), text: 'Booking Masuk'),
                   Tab(
                     icon: Icon(Icons.confirmation_number),
                     text: 'Booking Saya',
                   ),
-                  Tab(
-                    icon: Icon(Icons.history),
-                    text: 'Riwayat',
-                  ),
+                  Tab(icon: Icon(Icons.history), text: 'Riwayat'),
                 ],
               ),
             ),
@@ -304,12 +266,8 @@ class MyRidesPage extends StatelessWidget {
                     service: rideService,
                     bookingService: bookingService,
                   ),
-                  IncomingBookingsTab(
-                    service: bookingService,
-                  ),
-                  MyBookingsTab(
-                    service: bookingService,
-                  ),
+                  IncomingBookingsTab(service: bookingService),
+                  MyBookingsTab(service: bookingService),
                   const HistoryTab(),
                 ],
               ),
@@ -340,18 +298,13 @@ class DriverRidesTab extends StatelessWidget {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: service.watchMyRides(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (snapshot.hasError) {
           return Center(
-            child: Text(
-              'Gagal mengambil perjalanan: ${snapshot.error}',
-            ),
+            child: Text('Gagal mengambil perjalanan: ${snapshot.error}'),
           );
         }
 
@@ -441,19 +394,14 @@ class DriverRideCard extends StatelessWidget {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(successMessage),
-          backgroundColor: Colors.green,
-        ),
+        SnackBar(content: Text(successMessage), backgroundColor: Colors.green),
       );
     } catch (e) {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
           backgroundColor: Colors.red,
         ),
       );
@@ -471,8 +419,7 @@ class DriverRideCard extends StatelessWidget {
         final bookings = bookingSnapshot.data ?? [];
 
         final loading =
-            bookingSnapshot.connectionState ==
-                ConnectionState.waiting;
+            bookingSnapshot.connectionState == ConnectionState.waiting;
 
         final pendingCount = bookings
             .where((b) => b['status'] == 'pending')
@@ -501,9 +448,7 @@ class DriverRideCard extends StatelessWidget {
             pendingCount == 0 &&
             acceptedCount > 0 &&
             bookings.every(
-              (b) =>
-                  b['status'] == 'accepted' ||
-                  b['status'] == 'rejected',
+              (b) => b['status'] == 'accepted' || b['status'] == 'rejected',
             );
 
         final canComplete =
@@ -512,18 +457,14 @@ class DriverRideCard extends StatelessWidget {
             !bookingSnapshot.hasError &&
             completedCount > 0 &&
             bookings.every(
-              (b) =>
-                  b['status'] == 'completed' ||
-                  b['status'] == 'rejected',
+              (b) => b['status'] == 'completed' || b['status'] == 'rejected',
             );
 
         final canCancel =
             status == 'available' &&
             !loading &&
             !bookingSnapshot.hasError &&
-            bookings.every(
-              (b) => b['status'] == 'rejected',
-            );
+            bookings.every((b) => b['status'] == 'rejected');
 
         return Card(
           color: Colors.white,
@@ -537,14 +478,11 @@ class DriverRideCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
                       'Publikasi Perjalanan',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     StatusBadge(status: status),
                   ],
@@ -591,9 +529,7 @@ class DriverRideCard extends StatelessWidget {
 
                 const Text(
                   'Informasi Booking',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 10),
@@ -601,22 +537,14 @@ class DriverRideCard extends StatelessWidget {
                 if (bookingSnapshot.hasError)
                   Text(
                     'Gagal mengambil booking: ${bookingSnapshot.error}',
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
                   )
                 else if (loading)
-                  const Center(
-                    child: CircularProgressIndicator(),
-                  )
+                  const Center(child: CircularProgressIndicator())
                 else if (bookings.isEmpty)
                   const Text(
                     'Belum ada Passenger yang mengajukan booking.',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey, fontSize: 12),
                   )
                 else ...[
                   InfoLine(
@@ -653,19 +581,14 @@ class DriverRideCard extends StatelessWidget {
                       contentPadding: EdgeInsets.zero,
                       leading: const CircleAvatar(
                         radius: 17,
-                        child: Icon(
-                          Icons.person,
-                          size: 18,
-                        ),
+                        child: Icon(Icons.person, size: 18),
                       ),
                       title: Text(
-                        booking['passengerName']?.toString() ??
-                            'Passenger',
+                        booking['passengerName']?.toString() ?? 'Passenger',
                         style: const TextStyle(fontSize: 13),
                       ),
                       trailing: StatusBadge(
-                        status: booking['status']?.toString() ??
-                            'pending',
+                        status: booking['status']?.toString() ?? 'pending',
                       ),
                     );
                   }),
@@ -681,15 +604,13 @@ class DriverRideCard extends StatelessWidget {
                         child: OutlinedButton(
                           onPressed: canCancel
                               ? () => executeAction(
-                                    context,
-                                    title: 'Batalkan Perjalanan?',
-                                    message:
-                                        'Apakah kamu yakin ingin membatalkan perjalanan ini?',
-                                    successMessage:
-                                        'Perjalanan berhasil dibatalkan.',
-                                    action: () =>
-                                        service.cancelRide(rideId),
-                                  )
+                                  context,
+                                  title: 'Batalkan Perjalanan?',
+                                  message: 'Apakah kamu yakin ingin membatalkan perjalanan ini?',
+                                  successMessage:
+                                      'Perjalanan berhasil dibatalkan.',
+                                  action: () => service.cancelRide(rideId),
+                                )
                               : null,
                           child: const Text(
                             'Batalkan',
@@ -704,15 +625,14 @@ class DriverRideCard extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: canStart
                               ? () => executeAction(
-                                    context,
-                                    title: 'Mulai Perjalanan?',
-                                    message:
-                                        'Pastikan kamu siap mengantar seluruh Passenger yang diterima.',
-                                    successMessage:
-                                        'Perjalanan berhasil dimulai.',
-                                    action: () => bookingService
-                                        .startRide(rideId),
-                                  )
+                                  context,
+                                  title: 'Mulai Perjalanan?',
+                                  message: 'Pastikan kamu siap mengantar seluruh Passenger yang diterima.',
+                                  successMessage:
+                                      'Perjalanan berhasil dimulai.',
+                                  action: () =>
+                                      bookingService.startRide(rideId),
+                                )
                               : null,
                           icon: const Icon(Icons.play_arrow),
                           label: const Text('Mulai'),
@@ -726,10 +646,7 @@ class DriverRideCard extends StatelessWidget {
                       padding: EdgeInsets.only(top: 10),
                       child: Text(
                         'Proses seluruh permintaan booking sebelum memulai perjalanan.',
-                        style: TextStyle(
-                          color: Colors.orange,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.orange, fontSize: 12),
                       ),
                     )
                   else if (acceptedCount == 0)
@@ -737,10 +654,7 @@ class DriverRideCard extends StatelessWidget {
                       padding: EdgeInsets.only(top: 10),
                       child: Text(
                         'Belum ada Passenger dengan booking yang diterima.',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ),
                 ],
@@ -752,20 +666,16 @@ class DriverRideCard extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: canComplete
                           ? () => executeAction(
-                                context,
-                                title: 'Selesaikan Perjalanan?',
-                                message:
-                                    'Seluruh Passenger sudah mengonfirmasi kedatangan. Selesaikan perjalanan ini?',
-                                successMessage:
-                                    'Perjalanan berhasil diselesaikan.',
-                                action: () => bookingService
-                                    .completeRide(rideId),
-                              )
+                              context,
+                              title: 'Selesaikan Perjalanan?',
+                              message: 'Seluruh Passenger sudah mengonfirmasi kedatangan. Selesaikan perjalanan ini?',
+                              successMessage:
+                                  'Perjalanan berhasil diselesaikan.',
+                              action: () => bookingService.completeRide(rideId),
+                            )
                           : null,
                       icon: const Icon(Icons.flag),
-                      label: const Text(
-                        'Selesaikan Perjalanan',
-                      ),
+                      label: const Text('Selesaikan Perjalanan'),
                       style: FilledButton.styleFrom(
                         backgroundColor: Colors.green,
                       ),
@@ -802,28 +712,20 @@ class DriverRideCard extends StatelessWidget {
 class IncomingBookingsTab extends StatelessWidget {
   final BookingManagementService service;
 
-  const IncomingBookingsTab({
-    super.key,
-    required this.service,
-  });
+  const IncomingBookingsTab({super.key, required this.service});
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: service.watchIncomingBookings(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (snapshot.hasError) {
           return Center(
-            child: Text(
-              'Gagal mengambil booking: ${snapshot.error}',
-            ),
+            child: Text('Gagal mengambil booking: ${snapshot.error}'),
           );
         }
 
@@ -877,9 +779,7 @@ class IncomingBookingCard extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(
-            approve ? 'Terima Booking?' : 'Tolak Booking?',
-          ),
+          title: Text(approve ? 'Terima Booking?' : 'Tolak Booking?'),
           content: Text(
             approve
                 ? 'Kamu akan menerima permintaan perjalanan dari Passenger ini.'
@@ -897,8 +797,7 @@ class IncomingBookingCard extends StatelessWidget {
                 Navigator.pop(dialogContext, true);
               },
               style: FilledButton.styleFrom(
-                backgroundColor:
-                    approve ? Colors.green : Colors.red,
+                backgroundColor: approve ? Colors.green : Colors.red,
               ),
               child: Text(approve ? 'Terima' : 'Tolak'),
             ),
@@ -933,9 +832,7 @@ class IncomingBookingCard extends StatelessWidget {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
           backgroundColor: Colors.red,
         ),
       );
@@ -944,31 +841,25 @@ class IncomingBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status =
-        booking['status']?.toString() ?? 'pending';
+    final status = booking['status']?.toString() ?? 'pending';
 
     final isPending = status == 'pending';
 
     return Card(
       color: Colors.white,
       margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
                   'Permintaan Booking',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 StatusBadge(status: status),
               ],
@@ -980,20 +871,15 @@ class IncomingBookingCard extends StatelessWidget {
               children: [
                 const CircleAvatar(
                   backgroundColor: Color(0xFFEAF3FF),
-                  child: Icon(
-                    Icons.person,
-                    color: primaryBlue,
-                  ),
+                  child: Icon(Icons.person, color: primaryBlue),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        booking['passengerName']?.toString() ??
-                            'Passenger',
+                        booking['passengerName']?.toString() ?? 'Passenger',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
@@ -1001,10 +887,7 @@ class IncomingBookingCard extends StatelessWidget {
                       ),
                       const Text(
                         'Passenger',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ],
                   ),
@@ -1056,15 +939,9 @@ class IncomingBookingCard extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () {
-                        processBooking(
-                          context,
-                          approve: false,
-                        );
+                        processBooking(context, approve: false);
                       },
-                      icon: const Icon(
-                        Icons.close,
-                        color: Colors.red,
-                      ),
+                      icon: const Icon(Icons.close, color: Colors.red),
                       label: const Text(
                         'Tolak',
                         style: TextStyle(color: Colors.red),
@@ -1077,10 +954,7 @@ class IncomingBookingCard extends StatelessWidget {
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: () {
-                        processBooking(
-                          context,
-                          approve: true,
-                        );
+                        processBooking(context, approve: true);
                       },
                       icon: const Icon(Icons.check),
                       label: const Text('Terima'),
@@ -1106,28 +980,20 @@ class IncomingBookingCard extends StatelessWidget {
 class MyBookingsTab extends StatelessWidget {
   final BookingManagementService service;
 
-  const MyBookingsTab({
-    super.key,
-    required this.service,
-  });
+  const MyBookingsTab({super.key, required this.service});
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: service.watchMyBookings(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (snapshot.hasError) {
           return Center(
-            child: Text(
-              'Gagal mengambil booking: ${snapshot.error}',
-            ),
+            child: Text('Gagal mengambil booking: ${snapshot.error}'),
           );
         }
 
@@ -1191,9 +1057,7 @@ class PassengerBookingCard extends StatelessWidget {
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.green,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.green),
               child: const Text('Ya, Sudah Sampai'),
             ),
           ],
@@ -1204,17 +1068,13 @@ class PassengerBookingCard extends StatelessWidget {
     if (confirm != true) return;
 
     try {
-      await service.confirmArrival(
-        booking['id'].toString(),
-      );
+      await service.confirmArrival(booking['id'].toString());
 
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Konfirmasi kedatangan berhasil dikirim.',
-          ),
+          content: Text('Konfirmasi kedatangan berhasil dikirim.'),
           backgroundColor: Colors.green,
         ),
       );
@@ -1223,9 +1083,7 @@ class PassengerBookingCard extends StatelessWidget {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
           backgroundColor: Colors.red,
         ),
       );
@@ -1234,29 +1092,23 @@ class PassengerBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status =
-        booking['status']?.toString() ?? 'pending';
+    final status = booking['status']?.toString() ?? 'pending';
 
     return Card(
       color: Colors.white,
       margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
                   'Booking Perjalanan',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 StatusBadge(status: status),
               ],
@@ -1304,28 +1156,19 @@ class PassengerBookingCard extends StatelessWidget {
             if (status == 'pending')
               const Text(
                 'Menunggu persetujuan Driver.',
-                style: TextStyle(
-                  color: Colors.orange,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.orange, fontSize: 12),
               ),
 
             if (status == 'accepted')
               const Text(
                 'Booking diterima. Menunggu Driver memulai perjalanan.',
-                style: TextStyle(
-                  color: Colors.green,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.green, fontSize: 12),
               ),
 
             if (status == 'in_progress') ...[
               const Text(
                 'Perjalanan sedang berlangsung. Konfirmasikan setelah sampai.',
-                style: TextStyle(
-                  color: Colors.blue,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.blue, fontSize: 12),
               ),
 
               const SizedBox(height: 15),
@@ -1337,12 +1180,8 @@ class PassengerBookingCard extends StatelessWidget {
                     confirmArrival(context);
                   },
                   icon: const Icon(Icons.check_circle),
-                  label: const Text(
-                    'Konfirmasi Sudah Sampai',
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.green,
-                  ),
+                  label: const Text('Konfirmasi Sudah Sampai'),
+                  style: FilledButton.styleFrom(backgroundColor: Colors.green),
                 ),
               ),
             ],
@@ -1350,19 +1189,12 @@ class PassengerBookingCard extends StatelessWidget {
             if (status == 'completed')
               const Row(
                 children: [
-                  Icon(
-                    Icons.verified,
-                    color: Colors.green,
-                    size: 18,
-                  ),
+                  Icon(Icons.verified, color: Colors.green, size: 18),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Kedatangan berhasil dikonfirmasi. Perjalanan selesai.',
-                      style: TextStyle(
-                        color: Colors.green,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.green, fontSize: 12),
                     ),
                   ),
                 ],
@@ -1371,19 +1203,13 @@ class PassengerBookingCard extends StatelessWidget {
             if (status == 'rejected')
               const Text(
                 'Maaf, permintaan booking kamu ditolak Driver.',
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 12),
               ),
 
             if (status == 'cancelled')
               const Text(
                 'Perjalanan dibatalkan.',
-                style: TextStyle(
-                  color: Colors.red,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.red, fontSize: 12),
               ),
           ],
         ),

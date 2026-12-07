@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -44,9 +43,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
       context: context,
       initialDate: _selectedDate ?? DateTime.now(),
       firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(
-        const Duration(days: 365),
-      ),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
     );
 
     if (date != null && mounted) {
@@ -69,28 +66,20 @@ class _OfferRidePageState extends State<OfferRidePage> {
     }
   }
 
-  InputDecoration _inputDecoration(
-    String label,
-    IconData icon,
-  ) {
+  InputDecoration _inputDecoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
       prefixIcon: Icon(icon, color: primaryBlue),
       filled: true,
       fillColor: Colors.grey.shade50,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: Colors.grey.shade300),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: primaryBlue,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: primaryBlue, width: 1.5),
       ),
     );
   }
@@ -111,10 +100,10 @@ class _OfferRidePageState extends State<OfferRidePage> {
       inputFormatters: inputFormatters,
       maxLines: maxLines,
       validator: validator,
-      decoration: _inputDecoration(label, icon).copyWith(
-        hintText: hint,
-        alignLabelWithHint: maxLines > 1,
-      ),
+      decoration: _inputDecoration(
+        label,
+        icon,
+      ).copyWith(hintText: hint, alignLabelWithHint: maxLines > 1),
     );
   }
 
@@ -129,9 +118,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
     if (_selectedDate == null || _selectedTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Silakan pilih tanggal dan waktu perjalanan.',
-          ),
+          content: Text('Silakan pilih tanggal dan waktu perjalanan.'),
         ),
       );
       return;
@@ -169,9 +156,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Tawaran tumpangan berhasil dipublikasikan!',
-          ),
+          content: Text('Tawaran tumpangan berhasil dipublikasikan!'),
           backgroundColor: Colors.green,
         ),
       );
@@ -180,9 +165,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Gagal menyimpan perjalanan: ${e.toString()}',
-          ),
+          content: Text('Gagal menyimpan perjalanan: ${e.toString()}'),
           backgroundColor: Colors.red,
         ),
       );
@@ -208,21 +191,14 @@ class _OfferRidePageState extends State<OfferRidePage> {
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF0A4EA2),
-                  Color(0xFF287BE0),
-                ],
+                colors: [Color(0xFF0A4EA2), Color(0xFF287BE0)],
               ),
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.directions_car,
-                  color: Colors.white,
-                  size: 35,
-                ),
+                Icon(Icons.directions_car, color: Colors.white, size: 35),
                 SizedBox(height: 12),
                 Text(
                   'Bagikan Perjalananmu!',
@@ -249,20 +225,14 @@ class _OfferRidePageState extends State<OfferRidePage> {
 
           const Text(
             'Informasi Perjalanan',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 6),
 
           const Text(
             'Lengkapi informasi perjalanan yang ingin kamu tawarkan.',
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: Colors.grey, fontSize: 13),
           ),
 
           const SizedBox(height: 18),
@@ -319,10 +289,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
 
                   const Text(
                     'Jadwal Keberangkatan',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                   ),
 
                   const SizedBox(height: 12),
@@ -337,14 +304,12 @@ class _OfferRidePageState extends State<OfferRidePage> {
                             _selectedDate == null
                                 ? 'Pilih Tanggal'
                                 : '${_selectedDate!.day}/'
-                                  '${_selectedDate!.month}/'
-                                  '${_selectedDate!.year}',
+                                      '${_selectedDate!.month}/'
+                                      '${_selectedDate!.year}',
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: primaryBlue,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 14,
-                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                         ),
                       ),
@@ -360,9 +325,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: primaryBlue,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 14,
-                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                         ),
                       ),
@@ -373,10 +336,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
 
                   const Text(
                     'Kapasitas dan Biaya',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                   ),
 
                   const SizedBox(height: 12),
@@ -387,9 +347,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
                     controller: _seatsController,
                     hint: 'Contoh: 3',
                     keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     validator: (value) {
                       final seats = int.tryParse(value ?? '');
 
@@ -408,9 +366,7 @@ class _OfferRidePageState extends State<OfferRidePage> {
                     controller: _priceController,
                     hint: 'Contoh: 10000',
                     keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     validator: (value) {
                       final price = int.tryParse(value ?? '');
 
@@ -481,19 +437,13 @@ class _OfferRidePageState extends State<OfferRidePage> {
             child: const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline,
-                  color: primaryBlue,
-                ),
+                Icon(Icons.info_outline, color: primaryBlue),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Harga perjalanan ditentukan oleh Driver. '
                     'Pastikan informasi yang dimasukkan sudah benar.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.5,
-                    ),
+                    style: TextStyle(fontSize: 12, height: 1.5),
                   ),
                 ),
               ],

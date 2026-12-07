@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class HomePage extends StatelessWidget {
@@ -8,9 +7,8 @@ class HomePage extends StatelessWidget {
   static const Color lightBlue = Color(0xFFEAF3FF);
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -26,10 +24,7 @@ class HomePage extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF0A4EA2),
-                  Color(0xFF287BE0),
-                ],
+                colors: [Color(0xFF0A4EA2), Color(0xFF287BE0)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -38,11 +33,7 @@ class HomePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.waving_hand,
-                  color: Colors.white,
-                  size: 32,
-                ),
+                const Icon(Icons.waving_hand, color: Colors.white, size: 32),
                 const SizedBox(height: 14),
                 const Text(
                   'Halo, Selamat Datang!',
@@ -89,10 +80,7 @@ class HomePage extends StatelessWidget {
           // SEARCH TITLE
           const Text(
             'Cari Tumpangan',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           const Text(
@@ -162,9 +150,7 @@ class HomePage extends StatelessWidget {
                     icon: const Icon(Icons.search),
                     label: const Text(
                       'Cari Tumpangan',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: FilledButton.styleFrom(
                       backgroundColor: primaryBlue,
@@ -183,10 +169,7 @@ class HomePage extends StatelessWidget {
           // OFFER RIDE
           const Text(
             'Punya Kendaraan?',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 12),
@@ -233,10 +216,7 @@ class HomePage extends StatelessWidget {
                         Text(
                           'Bagikan perjalanan dan biaya '
                           'dengan mahasiswa lain.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.black87,
-                          ),
+                          style: TextStyle(fontSize: 12, color: Colors.black87),
                         ),
                       ],
                     ),
@@ -256,10 +236,7 @@ class HomePage extends StatelessWidget {
           // HOW IT WORKS
           const Text(
             'Cara Kerja Campus Carpool',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 14),
@@ -267,22 +244,19 @@ class HomePage extends StatelessWidget {
           _InfoItem(
             icon: Icons.search,
             title: 'Cari atau tawarkan perjalanan',
-            description:
-                'Kamu bisa menjadi penumpang maupun driver.',
+            description: 'Kamu bisa menjadi penumpang maupun driver.',
           ),
 
           _InfoItem(
             icon: Icons.check_circle_outline,
             title: 'Tunggu persetujuan driver',
-            description:
-                'Booking harus disetujui oleh driver.',
+            description: 'Booking harus disetujui oleh driver.',
           ),
 
           _InfoItem(
             icon: Icons.lock_outline,
             title: 'Informasi kontak terlindungi',
-            description:
-                'Kontak ditampilkan setelah booking disetujui.',
+            description: 'Kontak ditampilkan setelah booking disetujui.',
           ),
 
           const SizedBox(height: 20),
@@ -316,10 +290,7 @@ class _InfoItem extends StatelessWidget {
               color: const Color(0xFFEAF3FF),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              icon,
-              color: const Color(0xFF0A4EA2),
-            ),
+            child: Icon(icon, color: const Color(0xFF0A4EA2)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -336,10 +307,7 @@ class _InfoItem extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   description,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
               ],
             ),

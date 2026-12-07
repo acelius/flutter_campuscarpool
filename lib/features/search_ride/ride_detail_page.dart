@@ -7,10 +7,7 @@ import 'booking_service.dart';
 class RideDetailPage extends StatefulWidget {
   final Map<String, dynamic> ride;
 
-  const RideDetailPage({
-    super.key,
-    required this.ride,
-  });
+  const RideDetailPage({super.key, required this.ride});
 
   @override
   State<RideDetailPage> createState() => _RideDetailPageState();
@@ -59,27 +56,16 @@ class _RideDetailPageState extends State<RideDetailPage> {
   String _formatPrice(dynamic value) {
     final price = value is num ? value.toInt() : 0;
 
-    return 'Rp ${price.toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => '.',
-    )}';
+    return 'Rp ${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => '.')}';
   }
 
-  Widget _buildInfo(
-    IconData icon,
-    String title,
-    String value,
-  ) {
+  Widget _buildInfo(IconData icon, String title, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 13),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: primaryBlue,
-            size: 23,
-          ),
+          Icon(icon, color: primaryBlue, size: 23),
 
           const SizedBox(width: 14),
 
@@ -89,10 +75,7 @@ class _RideDetailPageState extends State<RideDetailPage> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 13),
                 ),
 
                 const SizedBox(height: 5),
@@ -120,9 +103,7 @@ class _RideDetailPageState extends State<RideDetailPage> {
     });
 
     try {
-      await BookingService().createBooking(
-        ride: widget.ride,
-      );
+      await BookingService().createBooking(ride: widget.ride);
 
       if (!mounted) return;
 
@@ -130,11 +111,7 @@ class _RideDetailPageState extends State<RideDetailPage> {
         context: context,
         builder: (dialogContext) {
           return AlertDialog(
-            icon: const Icon(
-              Icons.check_circle,
-              color: Colors.green,
-              size: 48,
-            ),
+            icon: const Icon(Icons.check_circle, color: Colors.green, size: 48),
             title: const Text('Pengajuan Berhasil'),
             content: const Text(
               'Permintaan booking kamu sudah dikirim.\n\n'
@@ -160,16 +137,10 @@ class _RideDetailPageState extends State<RideDetailPage> {
     } catch (e) {
       if (!mounted) return;
 
-      final message = e.toString().replaceFirst(
-        'Exception: ',
-        '',
-      );
+      final message = e.toString().replaceFirst('Exception: ', '');
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) {
@@ -186,36 +157,27 @@ class _RideDetailPageState extends State<RideDetailPage> {
 
     final currentUser = FirebaseAuth.instance.currentUser;
 
-    final isOwnRide =
-        ride['driverId'] == currentUser?.uid;
+    final isOwnRide = ride['driverId'] == currentUser?.uid;
 
-    final seats =
-        (ride['availableSeats'] as num?)?.toInt() ?? 0;
+    final seats = (ride['availableSeats'] as num?)?.toInt() ?? 0;
 
-    final isAvailable =
-        ride['status'] == 'available' && seats > 0;
+    final isAvailable = ride['status'] == 'available' && seats > 0;
 
-    final driverName =
-        ride['driverName']?.toString() ?? 'Pengemudi';
+    final driverName = ride['driverName']?.toString() ?? 'Pengemudi';
 
     final origin = ride['origin']?.toString() ?? '-';
 
-    final destination =
-        ride['destination']?.toString() ?? '-';
+    final destination = ride['destination']?.toString() ?? '-';
 
-    final departureTime =
-        ride['departureTime']?.toString() ?? '-';
+    final departureTime = ride['departureTime']?.toString() ?? '-';
 
-    final description =
-        ride['description']?.toString() ?? '';
+    final description = ride['description']?.toString() ?? '';
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Detail Tumpangan',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
 
@@ -258,10 +220,7 @@ class _RideDetailPageState extends State<RideDetailPage> {
 
             const Text(
               'Informasi Perjalanan',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -271,19 +230,11 @@ class _RideDetailPageState extends State<RideDetailPage> {
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    _buildInfo(
-                      Icons.location_on,
-                      'Lokasi Asal',
-                      origin,
-                    ),
+                    _buildInfo(Icons.location_on, 'Lokasi Asal', origin),
 
                     const Divider(),
 
-                    _buildInfo(
-                      Icons.flag,
-                      'Lokasi Tujuan',
-                      destination,
-                    ),
+                    _buildInfo(Icons.flag, 'Lokasi Tujuan', destination),
 
                     const Divider(),
 
@@ -309,10 +260,7 @@ class _RideDetailPageState extends State<RideDetailPage> {
 
             const Text(
               'Informasi Driver',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -321,16 +269,11 @@ class _RideDetailPageState extends State<RideDetailPage> {
               child: ListTile(
                 leading: const CircleAvatar(
                   backgroundColor: Color(0xFFEAF3FF),
-                  child: Icon(
-                    Icons.person,
-                    color: primaryBlue,
-                  ),
+                  child: Icon(Icons.person, color: primaryBlue),
                 ),
                 title: Text(
                   driverName,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: const Text('Pengemudi'),
               ),
@@ -340,10 +283,7 @@ class _RideDetailPageState extends State<RideDetailPage> {
 
             const Text(
               'Informasi Tambahan',
-              style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -370,11 +310,7 @@ class _RideDetailPageState extends State<RideDetailPage> {
                     if (description.isNotEmpty) ...[
                       const Divider(),
 
-                      _buildInfo(
-                        Icons.description,
-                        'Deskripsi',
-                        description,
-                      ),
+                      _buildInfo(Icons.description, 'Deskripsi', description),
                     ],
                   ],
                 ),
@@ -413,8 +349,8 @@ class _RideDetailPageState extends State<RideDetailPage> {
                     _isSubmitting
                         ? 'Mengirim Pengajuan...'
                         : isAvailable
-                            ? 'Ajukan Booking'
-                            : 'Tumpangan Tidak Tersedia',
+                        ? 'Ajukan Booking'
+                        : 'Tumpangan Tidak Tersedia',
                   ),
 
                   style: FilledButton.styleFrom(
@@ -430,10 +366,7 @@ class _RideDetailPageState extends State<RideDetailPage> {
               const Text(
                 'Booking akan berstatus menunggu sampai Driver memberikan konfirmasi.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 12),
               ),
           ],
         ),

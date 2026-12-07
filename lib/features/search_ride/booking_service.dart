@@ -2,15 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class BookingService {
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   // MEMBUAT PENGAJUAN BOOKING
-  Future<String> createBooking({
-    required Map<String, dynamic> ride,
-  }) async {
+  Future<String> createBooking({required Map<String, dynamic> ride}) async {
     final user = _auth.currentUser;
 
     if (user == null) {
@@ -32,19 +29,13 @@ class BookingService {
 
     // Tidak boleh memesan perjalanan sendiri.
     if (ride['driverId'] == user.uid) {
-      throw Exception(
-        'Kamu tidak dapat memesan perjalanan sendiri.',
-      );
+      throw Exception('Kamu tidak dapat memesan perjalanan sendiri.');
     }
 
     // Mengambil nama penumpang.
-    final profile = await _firestore
-        .collection('users')
-        .doc(user.uid)
-        .get();
+    final profile = await _firestore.collection('users').doc(user.uid).get();
 
-    final passengerName =
-        profile.data()?['name']?.toString().trim();
+    final passengerName = profile.data()?['name']?.toString().trim();
 
     final name = (passengerName == null || passengerName.isEmpty)
         ? (user.displayName ?? 'Mahasiswa')
@@ -61,19 +52,14 @@ class BookingService {
       final rideData = rideSnapshot.data()!;
 
       if (rideData['driverId'] == user.uid) {
-        throw Exception(
-          'Kamu tidak dapat memesan perjalanan sendiri.',
-        );
+        throw Exception('Kamu tidak dapat memesan perjalanan sendiri.');
       }
 
       if (rideData['status'] != 'available') {
-        throw Exception(
-          'Perjalanan ini sudah tidak tersedia.',
-        );
+        throw Exception('Perjalanan ini sudah tidak tersedia.');
       }
 
-      final availableSeats =
-          (rideData['availableSeats'] as num?)?.toInt() ?? 0;
+      final availableSeats = (rideData['availableSeats'] as num?)?.toInt() ?? 0;
 
       if (availableSeats < 1) {
         throw Exception('Kursi sudah habis.');
@@ -81,8 +67,7 @@ class BookingService {
 
       // Mencegah pengajuan booking berulang.
       if (bookingSnapshot.exists) {
-        final existingStatus =
-            bookingSnapshot.data()?['status'];
+        final existingStatus = bookingSnapshot.data()?['status'];
 
         if ([
           'pending',
@@ -90,9 +75,7 @@ class BookingService {
           'approved',
           'confirmed',
         ].contains(existingStatus)) {
-          throw Exception(
-            'Kamu sudah memiliki pengajuan pada perjalanan ini.',
-          );
+          throw Exception('Kamu sudah memiliki pengajuan pada perjalanan ini.');
         }
       }
 
