@@ -1,7 +1,11 @@
-import 'package:flutter/material.dart';
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/auth_service.dart';
+import '../../core/profile_avatar.dart';
 import '../offer_ride/rating_service.dart';
 import 'profil_service.dart';
 
@@ -23,52 +27,36 @@ class _ProfilPageState extends State<ProfilPage> {
   @override
   void initState() {
     super.initState();
-
     _profilFuture = _profilService.getCurrentUserProfile();
-
     _ratingsStream = _ratingService.watchCurrentDriverRatings();
   }
 
-  // ==========================================
-  // REFRESH PROFIL
-  // ==========================================
-
   Future<void> _refreshProfile() async {
     final future = _profilService.getCurrentUserProfile();
-
-    setState(() {
-      _profilFuture = future;
-    });
-
+    setState(() => _profilFuture = future);
     await future;
   }
 
-  // ==========================================
-  // EDIT PROFIL
-  // ==========================================
-
   Future<void> _editProfile(Map<String, dynamic> data) async {
-    final result = await showDialog<Map<String, String>>(
+    final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) {
-        return EditProfilDialog(data: data);
-      },
+      barrierDismissible: false,
+      builder: (_) => EditProfilDialog(data: data),
     );
 
     if (!mounted || result == null) return;
 
     try {
       await _profilService.updateCurrentUserProfile(
-        name: result['name']!,
-        nim: result['nim']!,
-        prodi: result['prodi']!,
-        phone: result['phone']!,
+        name: result['name'] as String,
+        nim: result['nim'] as String,
+        prodi: result['prodi'] as String,
+        phone: result['phone'] as String,
+        photoBase64: result['photoBase64'] as String,
       );
 
       if (!mounted) return;
-
       await _refreshProfile();
-
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -79,7 +67,6 @@ class _ProfilPageState extends State<ProfilPage> {
       );
     } catch (e) {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Gagal memperbarui profil: $e'),
@@ -89,24 +76,16 @@ class _ProfilPageState extends State<ProfilPage> {
     }
   }
 
-  // ==========================================
-  // LOGOUT
-  // ==========================================
-
   Future<void> _logout() async {
     try {
       await _authService.logout();
     } catch (e) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Gagal logout: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal logout: $e')),
+      );
     }
   }
-
-  // ==========================================
-  // TAMPILAN PROFIL
-  // ==========================================
 
   @override
   Widget build(BuildContext context) {
@@ -123,17 +102,13 @@ class _ProfilPageState extends State<ProfilPage> {
           );
         }
 
-        final data = snapshot.data ?? {};
-
+        final data = snapshot.data ?? <String, dynamic>{};
         final name = data['name']?.toString() ?? 'Mahasiswa';
-
         final nim = data['nim']?.toString() ?? '-';
-
         final prodi = data['prodi']?.toString() ?? '-';
-
         final phone = data['phone']?.toString() ?? '-';
-
         final email = data['email']?.toString() ?? '-';
+        final photoBase64 = data['photoBase64']?.toString() ?? '';
 
         return RefreshIndicator(
           onRefresh: _refreshProfile,
@@ -141,15 +116,13 @@ class _ProfilPageState extends State<ProfilPage> {
             padding: const EdgeInsets.all(20),
             children: [
               const SizedBox(height: 15),
-
-              const CircleAvatar(
-                radius: 45,
-                backgroundColor: Color(0xFFE1ECFA),
-                child: Icon(Icons.person, size: 55, color: Color(0xFF0A4EA2)),
+              Center(
+                child: ProfileAvatar(
+                  photoBase64: photoBase64,
+                  radius: 48,
+                ),
               ),
-
               const SizedBox(height: 15),
-
               Text(
                 name.isEmpty ? 'Mahasiswa' : name,
                 textAlign: TextAlign.center,
@@ -158,18 +131,13 @@ class _ProfilPageState extends State<ProfilPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 5),
-
               Text(
                 email,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.grey),
               ),
-
               const SizedBox(height: 25),
-
-              // INFORMASI MAHASISWA
               Card(
                 color: Colors.white,
                 child: Padding(
@@ -184,9 +152,7 @@ class _ProfilPageState extends State<ProfilPage> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const Divider(height: 25),
-
                       _profileItem('Nama', name),
                       _profileItem('NIM', nim),
                       _profileItem('Program Studi', prodi),
@@ -196,29 +162,22 @@ class _ProfilPageState extends State<ProfilPage> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 18),
-
-              // RATING DRIVER
               DriverRatingSection(ratingsStream: _ratingsStream),
-
               const SizedBox(height: 20),
-
-              // EDIT PROFIL
               FilledButton.icon(
                 onPressed: () => _editProfile(data),
                 icon: const Icon(Icons.edit),
                 label: const Text('Edit Profil'),
               ),
-
               const SizedBox(height: 10),
-
-              // LOGOUT
               OutlinedButton.icon(
                 onPressed: _logout,
                 icon: const Icon(Icons.logout),
                 label: const Text('Keluar dari Akun'),
-                style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.red,
+                ),
               ),
             ],
           ),
@@ -227,23 +186,23 @@ class _ProfilPageState extends State<ProfilPage> {
     );
   }
 
-  // ==========================================
-  // INFORMASI PROFIL
-  // ==========================================
-
   Widget _profileItem(String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-
+          Text(
+            label,
+            style: const TextStyle(color: Colors.grey, fontSize: 12),
+          ),
           const SizedBox(height: 4),
-
           Text(
             value.isEmpty ? '-' : value,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -528,7 +487,7 @@ class _ReviewItem extends StatelessWidget {
 }
 
 // ==========================================
-// DIALOG EDIT PROFIL
+// DIALOG EDIT PROFIL RESPONSIF + FOTO PROFIL
 // ==========================================
 
 class EditProfilDialog extends StatefulWidget {
@@ -541,30 +500,33 @@ class EditProfilDialog extends StatefulWidget {
 }
 
 class _EditProfilDialogState extends State<EditProfilDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final ImagePicker _imagePicker = ImagePicker();
+
   late final TextEditingController _nameController;
   late final TextEditingController _nimController;
   late final TextEditingController _prodiController;
   late final TextEditingController _phoneController;
 
+  late String _photoBase64;
+  bool _isPickingPhoto = false;
+
   @override
   void initState() {
     super.initState();
-
     _nameController = TextEditingController(
       text: widget.data['name']?.toString() ?? '',
     );
-
     _nimController = TextEditingController(
       text: widget.data['nim']?.toString() ?? '',
     );
-
     _prodiController = TextEditingController(
       text: widget.data['prodi']?.toString() ?? '',
     );
-
     _phoneController = TextEditingController(
       text: widget.data['phone']?.toString() ?? '',
     );
+    _photoBase64 = widget.data['photoBase64']?.toString() ?? '';
   }
 
   @override
@@ -573,63 +535,254 @@ class _EditProfilDialogState extends State<EditProfilDialog> {
     _nimController.dispose();
     _prodiController.dispose();
     _phoneController.dispose();
-
     super.dispose();
+  }
+
+  Future<void> _choosePhoto() async {
+    if (_isPickingPhoto) return;
+
+    setState(() => _isPickingPhoto = true);
+    try {
+      final pickedFile = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 55,
+        maxWidth: 512,
+        maxHeight: 512,
+      );
+
+      if (pickedFile == null) return;
+
+      final bytes = await pickedFile.readAsBytes();
+
+      // Batas ini menjaga dokumen profil tetap di bawah batas ukuran
+      // maksimum dokumen Firestore 1 MiB setelah diubah menjadi Base64.
+      if (bytes.length > 500 * 1024) {
+        throw Exception(
+          'Ukuran foto masih terlalu besar. Pilih foto lain yang lebih kecil.',
+        );
+      }
+
+      if (!mounted) return;
+      setState(() => _photoBase64 = base64Encode(bytes));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isPickingPhoto = false);
+    }
+  }
+
+  InputDecoration _inputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, size: 20),
+      filled: true,
+      fillColor: const Color(0xFFF6F8FB),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 15,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(color: Color(0xFFE0E6EF)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(color: Color(0xFFE0E6EF)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(
+          color: Color(0xFF0A4EA2),
+          width: 1.5,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Edit Profil'),
+    final maxDialogHeight = MediaQuery.of(context).size.height * 0.84;
 
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Nama Lengkap'),
-            ),
-
-            TextField(
-              controller: _nimController,
-              decoration: const InputDecoration(labelText: 'NIM'),
-            ),
-
-            TextField(
-              controller: _prodiController,
-              decoration: const InputDecoration(labelText: 'Program Studi'),
-            ),
-
-            TextField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Nomor WhatsApp'),
-            ),
-          ],
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 24,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 440,
+          maxHeight: maxDialogHeight,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Edit Profil',
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Tutup',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Column(
+                            children: [
+                              ProfileAvatar(
+                                photoBase64: _photoBase64,
+                                radius: 43,
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: 8,
+                                children: [
+                                  TextButton.icon(
+                                    onPressed: _isPickingPhoto
+                                        ? null
+                                        : _choosePhoto,
+                                    icon: _isPickingPhoto
+                                        ? const SizedBox(
+                                            width: 16,
+                                            height: 16,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : const Icon(Icons.photo_library_outlined),
+                                    label: const Text('Pilih Foto'),
+                                  ),
+                                  if (_photoBase64.isNotEmpty)
+                                    TextButton(
+                                      onPressed: () {
+                                        setState(() => _photoBase64 = '');
+                                      },
+                                      child: const Text(
+                                        'Hapus',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
+                          controller: _nameController,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: _inputDecoration(
+                            'Nama Lengkap',
+                            Icons.person_outline,
+                          ),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? 'Nama lengkap wajib diisi'
+                              : null,
+                        ),
+                        const SizedBox(height: 13),
+                        TextFormField(
+                          controller: _nimController,
+                          keyboardType: TextInputType.number,
+                          decoration: _inputDecoration(
+                            'NIM',
+                            Icons.badge_outlined,
+                          ),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? 'NIM wajib diisi'
+                              : null,
+                        ),
+                        const SizedBox(height: 13),
+                        TextFormField(
+                          controller: _prodiController,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: _inputDecoration(
+                            'Program Studi',
+                            Icons.school_outlined,
+                          ),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? 'Program studi wajib diisi'
+                              : null,
+                        ),
+                        const SizedBox(height: 13),
+                        TextFormField(
+                          controller: _phoneController,
+                          keyboardType: TextInputType.phone,
+                          decoration: _inputDecoration(
+                            'Nomor WhatsApp',
+                            Icons.phone_android_outlined,
+                          ),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? 'Nomor WhatsApp wajib diisi'
+                              : null,
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Batal'),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    onPressed: () {
+                      if (!_formKey.currentState!.validate()) return;
+                      Navigator.pop(context, <String, dynamic>{
+                        'name': _nameController.text.trim(),
+                        'nim': _nimController.text.trim(),
+                        'prodi': _prodiController.text.trim(),
+                        'phone': _phoneController.text.trim(),
+                        'photoBase64': _photoBase64,
+                      });
+                    },
+                    icon: const Icon(Icons.save_outlined, size: 18),
+                    label: const Text('Simpan'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
-
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          child: const Text('Batal'),
-        ),
-
-        FilledButton(
-          onPressed: () {
-            Navigator.pop(context, {
-              'name': _nameController.text.trim(),
-              'nim': _nimController.text.trim(),
-              'prodi': _prodiController.text.trim(),
-              'phone': _phoneController.text.trim(),
-            });
-          },
-          child: const Text('Simpan'),
-        ),
-      ],
     );
   }
 }

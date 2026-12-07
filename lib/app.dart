@@ -11,7 +11,7 @@ class CampusCarpoolApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Campus Carpool',
+      title: 'CampusCarpool',
 
       theme: ThemeData(
         useMaterial3: true,

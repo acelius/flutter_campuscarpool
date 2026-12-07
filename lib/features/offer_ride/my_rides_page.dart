@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'ride_service.dart';
 import 'booking_management_service.dart';
 import 'history_page.dart';
+import '../chat/chat_page.dart';
+import '../chat/driver_info_dialog.dart';
 
 const Color primaryBlue = Color(0xFF0A4EA2);
 const Color backgroundColor = Color(0xFFF3F7FD);
@@ -966,6 +968,26 @@ class IncomingBookingCard extends StatelessWidget {
                 ],
               ),
             ],
+
+            if (['accepted', 'in_progress', 'completed'].contains(status)) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ChatPage(
+                          bookingId: booking['id'].toString(),
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: const Text('Chat dengan Passenger'),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -1013,6 +1035,7 @@ class MyBookingsTab extends StatelessWidget {
           itemCount: bookings.length,
           itemBuilder: (context, index) {
             return PassengerBookingCard(
+              key: ValueKey(bookings[index]['id']),
               booking: bookings[index],
               service: service,
             );
@@ -1027,7 +1050,7 @@ class MyBookingsTab extends StatelessWidget {
 // CARD BOOKING PASSENGER
 // ==========================================
 
-class PassengerBookingCard extends StatelessWidget {
+class PassengerBookingCard extends StatefulWidget {
   final Map<String, dynamic> booking;
   final BookingManagementService service;
 
@@ -1036,6 +1059,30 @@ class PassengerBookingCard extends StatelessWidget {
     required this.booking,
     required this.service,
   });
+
+  @override
+  State<PassengerBookingCard> createState() => _PassengerBookingCardState();
+}
+
+class _PassengerBookingCardState extends State<PassengerBookingCard> {
+  Map<String, dynamic> get booking => widget.booking;
+  BookingManagementService get service => widget.service;
+
+  @override
+  void didUpdateWidget(covariant PassengerBookingCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    final oldStatus = oldWidget.booking['status']?.toString();
+    final newStatus = widget.booking['status']?.toString();
+
+    if (oldStatus != 'accepted' && newStatus == 'accepted') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          showDriverInfoDialog(context, widget.booking);
+        }
+      });
+    }
+  }
 
   Future<void> confirmArrival(BuildContext context) async {
     final confirm = await showDialog<bool>(
@@ -1164,6 +1211,37 @@ class PassengerBookingCard extends StatelessWidget {
                 'Booking diterima. Menunggu Driver memulai perjalanan.',
                 style: TextStyle(color: Colors.green, fontSize: 12),
               ),
+
+            if (['accepted', 'in_progress', 'completed'].contains(status)) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => showDriverInfoDialog(context, booking),
+                      icon: const Icon(Icons.info_outline),
+                      label: const Text('Info Driver'),
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ChatPage(
+                              bookingId: booking['id'].toString(),
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.chat_bubble_outline),
+                      label: const Text('Chat Driver'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
 
             if (status == 'in_progress') ...[
               const Text(

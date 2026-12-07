@@ -4,9 +4,17 @@ import 'package:flutter/material.dart';
 
 import '../offer_ride/ride_service.dart';
 import 'ride_detail_page.dart';
+import '../offer_ride/driver_rating_widget.dart';
 
 class SearchRidePage extends StatefulWidget {
-  const SearchRidePage({super.key});
+  final String initialOrigin;
+  final String initialDestination;
+
+  const SearchRidePage({
+    super.key,
+    this.initialOrigin = '',
+    this.initialDestination = '',
+  });
 
   @override
   State<SearchRidePage> createState() => _SearchRidePageState();
@@ -26,6 +34,30 @@ class _SearchRidePageState extends State<SearchRidePage> {
   String _appliedOrigin = '';
   String _appliedDestination = '';
   DateTime? _appliedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _originController.text = widget.initialOrigin;
+    _destinationController.text = widget.initialDestination;
+    _appliedOrigin = widget.initialOrigin.trim().toLowerCase();
+    _appliedDestination = widget.initialDestination.trim().toLowerCase();
+  }
+
+  @override
+  void didUpdateWidget(covariant SearchRidePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.initialOrigin != widget.initialOrigin ||
+        oldWidget.initialDestination != widget.initialDestination) {
+      _originController.text = widget.initialOrigin;
+      _destinationController.text = widget.initialDestination;
+      _appliedOrigin = widget.initialOrigin.trim().toLowerCase();
+      _appliedDestination = widget.initialDestination.trim().toLowerCase();
+      _selectedDate = null;
+      _appliedDate = null;
+    }
+  }
 
   @override
   void dispose() {
@@ -348,12 +380,22 @@ class _SearchRidePageState extends State<SearchRidePage> {
                 const SizedBox(width: 10),
 
                 Expanded(
-                  child: Text(
-                    driverName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        driverName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      DriverRatingWidget(
+                        driverId: (ride['driverId'] ?? '').toString(),
+                        compact: true,
+                      ),
+                    ],
                   ),
                 ),
 

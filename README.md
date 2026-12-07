@@ -15,3 +15,8 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+
+## Pembaruan Chat dan Profil
+
+Lihat [`docs/CHAT_DAN_PROFIL_SETUP.md`](docs/CHAT_DAN_PROFIL_SETUP.md) untuk langkah pemasangan, publikasi Firestore Rules, dan pengujian dua HP.

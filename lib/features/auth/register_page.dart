@@ -135,7 +135,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
             children: [
               const Text(
-                'Buat Akun Campus Carpool',
+                'Buat Akun CampusCarpool',
                 style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
               ),
 

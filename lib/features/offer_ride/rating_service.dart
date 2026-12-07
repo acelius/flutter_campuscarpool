@@ -1,6 +1,39 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+class DriverRatingSummaryData {
+  final double averageRating;
+  final int totalRatings;
+
+  const DriverRatingSummaryData({
+    required this.averageRating,
+    required this.totalRatings,
+  });
+
+  static const empty = DriverRatingSummaryData(
+    averageRating: 0,
+    totalRatings: 0,
+  );
+
+  factory DriverRatingSummaryData.fromRatings(
+    Iterable<Map<String, dynamic>> ratings,
+  ) {
+    final values = ratings
+        .map((item) => item['rating'])
+        .where((value) => value is num && value >= 1 && value <= 5)
+        .map((value) => (value as num).toDouble())
+        .toList();
+
+    if (values.isEmpty) return empty;
+
+    final total = values.fold<double>(0, (sum, value) => sum + value);
+    return DriverRatingSummaryData(
+      averageRating: total / values.length,
+      totalRatings: values.length,
+    );
+  }
+}
+
 class RatingService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -133,6 +166,23 @@ class RatingService {
       });
 
       return ratings;
+    });
+  }
+
+  // ==========================================
+  // MEMANTAU RINGKASAN RATING DRIVER UNTUK PENCARIAN
+  // ==========================================
+
+  Stream<DriverRatingSummaryData> watchDriverRatingSummary(String driverId) {
+    if (driverId.trim().isEmpty) {
+      return Stream.value(DriverRatingSummaryData.empty);
+    }
+
+    return _ratings.where('driverId', isEqualTo: driverId).snapshots().map((
+      snapshot,
+    ) {
+      final values = snapshot.docs.map((doc) => doc.data()).toList();
+      return DriverRatingSummaryData.fromRatings(values);
     });
   }
 

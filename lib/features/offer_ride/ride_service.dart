@@ -68,7 +68,9 @@ class RideService {
 
     final profile = await _firestore.collection('users').doc(user.uid).get();
 
-    final profileName = profile.data()?['name'] as String?;
+    final profileData = profile.data() ?? <String, dynamic>{};
+    final profileName = profileData['name'] as String?;
+    final driverPhotoBase64 = profileData['photoBase64']?.toString() ?? '';
 
     // ==========================================
     // MENYIMPAN PUBLIKASI KE FIRESTORE
@@ -77,6 +79,7 @@ class RideService {
     final document = await _rides.add({
       'driverId': user.uid,
       'driverName': profileName ?? 'Pengemudi',
+      'driverPhotoBase64': driverPhotoBase64,
       'origin': origin.trim(),
       'destination': destination.trim(),
       'departureDate': Timestamp.fromDate(departureDate),

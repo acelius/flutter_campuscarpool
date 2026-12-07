@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'booking_service.dart';
+import '../offer_ride/driver_rating_widget.dart';
 
 class RideDetailPage extends StatefulWidget {
   final Map<String, dynamic> ride;
@@ -165,6 +166,8 @@ class _RideDetailPageState extends State<RideDetailPage> {
 
     final driverName = ride['driverName']?.toString() ?? 'Pengemudi';
 
+    final driverId = ride['driverId']?.toString() ?? '';
+
     final origin = ride['origin']?.toString() ?? '-';
 
     final destination = ride['destination']?.toString() ?? '-';
@@ -275,7 +278,16 @@ class _RideDetailPageState extends State<RideDetailPage> {
                   driverName,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: const Text('Pengemudi'),
+                isThreeLine: true,
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Pengemudi'),
+                    const SizedBox(height: 4),
+                    DriverRatingWidget(driverId: driverId),
+                  ],
+                ),
               ),
             ),
 
